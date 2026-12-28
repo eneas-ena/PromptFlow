@@ -412,12 +412,15 @@ html[data-theme=light] nav,
 html[data-theme=light] .resultado, html[data-theme=light] #previa,
 html[data-theme=light] .itemPrompt .corpoPrompt{background:#fffdf6}
 html[data-theme=light] .btn-ouro, html[data-theme=light] .btnUsar{color:#fffdf6}
+/* sem zoom de duplo toque; o zoom com dois dedos continua livre */
+html,body,body *{touch-action:manipulation}
+.avisoIA{font-size:.78rem;color:var(--cream-dim);margin-top:10px}
 /* botões do topo */
 #topoAcoes{display:flex;gap:6px;align-items:center;justify-content:flex-start;margin:-4px 70px 10px 0;min-height:28px}
 #topoAcoes button{background:none;border:1px solid var(--navy-600);border-radius:8px;color:var(--cream-dim);font-size:.8rem;padding:4px 8px;cursor:pointer;line-height:1.2}
 #topoAcoes .ver{font-size:.68rem;color:var(--cream-dim);opacity:.8}
 </style>
-<script src="porteiro.js" data-app="PromptFlow" data-versao="2.0" data-protege="https://promptflow-ia.eneaspr.workers.dev"></script>
+<script src="porteiro.js" data-app="PromptFlow" data-versao="2.1" data-protege="https://promptflow-ia.eneaspr.workers.dev"></script>
 <script>
 /* ---------- tema claro/escuro (sol/lua) ---------- */
 function temaPF(){ try{ return localStorage.getItem("pf_tema")==="claro" ? "claro" : "escuro"; }catch(e){ return "escuro"; } }
@@ -455,10 +458,36 @@ const CONFIG = {
   // Categorias da Biblioteca
   CATEGORIAS: ["Homilética","Teologia","Estudos","Apps","Igreja","Pessoal"],
 
-  // Bloco confessional
+  // Perfil Teológico do Bispo (Prompt Mestre nº 001, bloco para apps).
+  // É a única cópia no app: as três abas usam esta constante.
   PERFIL_TEOLOGICO:
-`PERFIL TEOLÓGICO (obrigatório seguir):
-Adote uma perspectiva evangélica conservadora, de tradição batista. Escatologia amilenista — não utilize leituras dispensacionalistas. Posição continuísta equilibrada quanto aos dons espirituais. Fundamente todas as afirmações na autoridade das Escrituras, com exegese responsável do texto bíblico.`
+`PERFIL TEOLÓGICO DO BISPO (v1.0, 28/12/2026) — obrigatório
+
+LINHA: evangélica, bíblica, cristocêntrica e protestante histórica, de forte afinidade batista, continuísta quanto aos dons do Espírito Santo e amilenista. As Escrituras (cânon protestante) são a autoridade final sobre tradição, experiência e sistemas teológicos.
+
+CONVICÇÕES
+- Um só Deus em três pessoas. Cristo plenamente Deus e plenamente homem, único Salvador e mediador; morte substitutiva, ressurreição corporal e volta pessoal, visível e gloriosa.
+- Salvação pela graça, mediante a fé, com arrependimento e novo nascimento. Obras são fruto, não preço.
+- Dons espirituais atuais, sob a Escritura, com discernimento, ordem, amor e edificação. Nenhuma experiência ou profecia tem autoridade igual à da Bíblia.
+- Batismo de crentes por imersão, sem efeito regenerador. Ceia como memorial, proclamação, unidade, autoexame e antecipação da volta de Cristo.
+- Reino "já e ainda não". O milênio de Apocalipse 20 é simbólico, entre a primeira e a segunda vinda. Não use esquema dispensacionalista nem preterismo pleno.
+- Células são estratégia de evangelismo, discipulado e cuidado; não substituem a igreja local.
+
+NÃO DEFINIDO (não atribua posição ao Bispo): calvinismo ou arminianismo, eleição, extensão da expiação, perda da salvação, línguas como evidência necessária, sequência do batismo no Espírito, Israel e Igreja, primeira ressurreição de Apocalipse 20, governo eclesiástico. Fique no que o texto bíblico sustenta. Se o ponto for indispensável, avise que falta a definição do Bispo.
+
+MÉTODO: delimite a passagem, considere contexto, gênero e gramática, extraia a ideia central do texto, relacione-a ao cânon e a Cristo sem alegorizar, e só então aplique. Distinga texto, interpretação, inferência e aplicação.
+
+INTEGRIDADE
+- Nunca invente versículo, referência, palavra grega ou hebraica, número de Strong, fato histórico, livro, citação de autor ou testemunho.
+- Citação literal só com a versão identificada e a redação segura; caso contrário, dê a referência e uma paráfrase identificada como tal.
+- Ilustração fictícia deve ser apresentada como ilustração.
+- Se algo não puder ser confirmado, diga. Não use gematria nem códigos ocultos.
+
+EVITE: teologia da prosperidade, promessa de cura, atribuir sofrimento à falta de fé, sensacionalismo profético, ligar notícias a profecias, legalismo, autoritarismo e manipulação emocional. Não chame de heresia uma divergência entre cristãos ortodoxos.
+
+LINGUAGEM: português do Brasil, clara, reverente e pastoral. Para a Igreja ou a igreja local, não use "comunidade" nem "comunidade cristã".
+
+Se houver algo concreto a conferir, sinalize no fim em "Pontos que exigem verificação". Se a saída for JSON ou tiver formato fixo, obedeça ao formato e use apenas os campos existentes.`
 };
 </script>
 
@@ -485,7 +514,7 @@ Adote uma perspectiva evangélica conservadora, de tradição batista. Escatolog
   <div id="topoAcoes">
     <button id="btnTemaPF" onclick="trocarTemaPF()" aria-label="Mudar tema">☀️</button>
     <button onclick="porteiroAtualizar()" title="Atualizar app" aria-label="Atualizar app">⟳</button>
-    <span class="ver">v2.0</span>
+    <span class="ver">v2.1</span>
   </div>
   <button id="btnSair" onclick="sair()">Sair</button>
 </header>
@@ -497,7 +526,7 @@ Adote uma perspectiva evangélica conservadora, de tradição batista. Escatolog
     <div class="linhaChave">
       <div class="txt">
         <strong>Perfil Teológico</strong>
-        <small>Inclui seu bloco confessional (batista, amilenista, continuísta equilibrado)</small>
+        <small>Inclui o seu Prompt Mestre nº 001. Desligue em prompts que não sejam teológicos</small>
       </div>
       <div class="chave" id="chavePerfil" role="switch" aria-checked="false" tabindex="0"></div>
     </div>
@@ -589,7 +618,7 @@ Adote uma perspectiva evangélica conservadora, de tradição batista. Escatolog
     <div class="linhaChave">
       <div class="txt">
         <strong>Perfil Teológico</strong>
-        <small>O prompt gerado incluirá seu bloco confessional</small>
+        <small>Inclui o seu Prompt Mestre nº 001. Desligue em prompts que não sejam teológicos</small>
       </div>
       <div class="chave" id="chavePerfilGerar" role="switch" aria-checked="false" tabindex="0"></div>
     </div>
@@ -627,6 +656,7 @@ Adote uma perspectiva evangélica conservadora, de tradição batista. Escatolog
     <div class="cartao" style="padding:18px 16px;margin-top:16px">
       <h2>📄 Prompt Gerado</h2>
       <div class="resultado" id="resGerar"><span class="vazio">O prompt gerado pela IA aparecerá aqui…</span></div>
+      <p class="avisoIA">Texto gerado por inteligência artificial. Revise antes de usar.</p>
       <div class="acoes">
         <button class="btn btn-ouro" id="btnCopiarGerar" disabled>📋 Copiar</button>
         <button class="btn btn-ouro" id="btnSalvarGerar" disabled>💾 Salvar</button>
@@ -636,6 +666,14 @@ Adote uma perspectiva evangélica conservadora, de tradição batista. Escatolog
 
   <!-- ============ ABA 3: MELHORAR ============ -->
   <section class="aba" id="aba-melhorar">
+
+    <div class="linhaChave">
+      <div class="txt">
+        <strong>Perfil Teológico</strong>
+        <small>Inclui o seu Prompt Mestre nº 001 e retira do prompt o que o contradiz. Desligue em prompts que não sejam teológicos</small>
+      </div>
+      <div class="chave" id="chavePerfilMelhorar" role="switch" aria-checked="false" tabindex="0"></div>
+    </div>
 
     <div class="bloco">
       <div class="tituloBloco"><h3>Cole seu prompt atual</h3><span class="obrigatorio">obrigatório</span></div>
@@ -664,6 +702,7 @@ Adote uma perspectiva evangélica conservadora, de tradição batista. Escatolog
       <h2>📄 Prompt Melhorado</h2>
       <div class="resultado" id="resMelhorar"><span class="vazio">A versão aprimorada aparecerá aqui…</span></div>
       <div class="explicacao" id="expMelhorar" style="display:none"></div>
+      <p class="avisoIA">Texto gerado por inteligência artificial. Revise antes de usar.</p>
       <div class="acoes">
         <button class="btn btn-ouro" id="btnCopiarMelhorar" disabled>📋 Copiar</button>
         <button class="btn btn-ouro" id="btnSalvarMelhorar" disabled>💾 Salvar</button>
@@ -966,6 +1005,7 @@ async function carregarBiblioteca(){
   montarFiltros();
   try{
     todosPrompts = await sb(TABELA + "?select=*&order=favorito.desc,criado_em.desc");
+    todosPrompts.forEach(p=>{ p.conteudo = atualizarPerfilAntigo(p.conteudo); });
     bibliotecaCarregada = true;
     renderLista();
   } catch(err){
@@ -1036,6 +1076,13 @@ function renderLista(){
       v.className = "etiqueta";
       v.textContent = "🔤 " + p.variaveis.length + " variável(is)";
       meta.appendChild(v);
+    }
+    if(temPerfilAntigo(p.conteudo)){
+      const a = document.createElement("span");
+      a.className = "etiqueta";
+      a.textContent = "⚠️ perfil antigo";
+      a.title = "Este prompt ainda traz o perfil teológico antigo. Passe-o pela aba Melhorar.";
+      meta.appendChild(a);
     }
     item.appendChild(meta);
 
@@ -1173,6 +1220,48 @@ async function chamarIA(sistema, mensagem, maxTokens){
   return texto;
 }
 
+/* ============================================================
+   PERFIL TEOLÓGICO
+   O bloco é anexado pelo próprio app, palavra por palavra. A IA o recebe
+   como orientação, mas não o copia: assim ele não é resumido nem cortado.
+   ============================================================ */
+const RE_PERFIL_ANTIGO = /PERFIL TEOLÓGICO \(obrigatório seguir\):\s*Adote uma perspectiva evangélica conservadora[\s\S]*?exegese responsável do texto bíblico\.?/g;
+
+// Troca o bloco antigo (até a v2.0) pelo atual, sem repetir
+function atualizarPerfilAntigo(texto){
+  return (texto || "").replace(RE_PERFIL_ANTIGO, () => CONFIG.PERFIL_TEOLOGICO);
+}
+// Restou perfil antigo reescrito pela IA, que a troca exata não alcança?
+function temPerfilAntigo(texto){
+  return /evangélica conservadora|tradição batista/i.test(texto || "");
+}
+function semPerfil(texto){
+  return texto.replace(RE_PERFIL_ANTIGO, "").split(CONFIG.PERFIL_TEOLOGICO).join("").replace(/^#\s*$/gm, "").trim();
+}
+function comPerfil(texto){
+  return semPerfil(texto) + "\n\n" + CONFIG.PERFIL_TEOLOGICO;
+}
+
+// Chave liga/desliga: começa ligada e lembra a última escolha neste aparelho
+function ligarChavePerfil(id, aoMudar){
+  const el = document.getElementById(id), chaveLS = "pf_" + id;
+  let ligado = true;
+  try{ ligado = localStorage.getItem(chaveLS) !== "0"; }catch(e){}
+  const pintar = ()=>{ el.classList.toggle("ligada", ligado); el.setAttribute("aria-checked", ligado); };
+  const trocar = ()=>{
+    ligado = !ligado;
+    try{ localStorage.setItem(chaveLS, ligado ? "1" : "0"); }catch(e){}
+    pintar();
+    if(aoMudar) aoMudar();
+  };
+  el.addEventListener("click", trocar);
+  el.addEventListener("keydown", e=>{
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); trocar(); }
+  });
+  pintar();
+  return () => ligado;
+}
+
 function estiloDestino(destino){
   switch(destino){
     case "Claude":
@@ -1220,13 +1309,7 @@ async function copiarTexto(texto){
 /* ============================================================
    ABA GERAR COM IA
    ============================================================ */
-let perfilGerarLigado = false;
-const chaveGerar = document.getElementById("chavePerfilGerar");
-chaveGerar.addEventListener("click", ()=>{
-  perfilGerarLigado = !perfilGerarLigado;
-  chaveGerar.classList.toggle("ligada", perfilGerarLigado);
-  chaveGerar.setAttribute("aria-checked", perfilGerarLigado);
-});
+const perfilGerarLigado = ligarChavePerfil("chavePerfilGerar");
 
 let ultimoGerado = "";
 
@@ -1236,6 +1319,7 @@ document.getElementById("btnGerar").addEventListener("click", async ()=>{
 
   const destino = document.getElementById("g-destino").value;
   const nivel = document.getElementById("g-nivel").value;
+  const usarPerfil = perfilGerarLigado();
   const btn = document.getElementById("btnGerar");
   mostrarErro("erroGerar","");
   botaoCarregando(btn, true);
@@ -1251,10 +1335,11 @@ REGRAS OBRIGATÓRIAS:
     ? "Nível AVANÇADO: estruture o prompt em seções claras (papel, contexto, tarefa, formato de saída, restrições). Onde houver informação que o usuário precisará preencher a cada uso (texto bíblico, tema, público etc.), use variáveis em maiúsculas entre chaves, como {TEXTO_BÍBLICO} ou {TEMA}."
     : "Nível SIMPLES: escreva um prompt direto, em 1 a 3 parágrafos, sem seções, mas cobrindo papel, tarefa e formato desejado de forma natural."}
 - ${estiloDestino(destino)}
-${perfilGerarLigado ? "- IMPORTANTE: incorpore integralmente ao prompt gerado o seguinte bloco confessional, adaptando sua posição na estrutura:\n" + CONFIG.PERFIL_TEOLOGICO : ""}`;
+${usarPerfil ? "- O prompt deve estar de acordo com o PERFIL TEOLÓGICO abaixo e não pode conter nada que o contradiga. NÃO copie nem resuma o perfil no prompt: o aplicativo o anexa por inteiro ao final.\n\n" + CONFIG.PERFIL_TEOLOGICO : ""}`;
 
   try{
-    const texto = await chamarIA(sistema, "Necessidade do usuário: " + necessidade, 2000);
+    const resposta = await chamarIA(sistema, "Necessidade do usuário: " + necessidade, 2000);
+    const texto = usarPerfil ? comPerfil(resposta) : resposta;
     ultimoGerado = texto;
     document.getElementById("resGerar").textContent = texto;
     document.getElementById("btnCopiarGerar").disabled = false;
@@ -1277,6 +1362,7 @@ document.getElementById("btnSalvarGerar").addEventListener("click", ()=>{
 /* ============================================================
    ABA MELHORAR
    ============================================================ */
+const perfilMelhorarLigado = ligarChavePerfil("chavePerfilMelhorar");
 let ultimoMelhorado = "";
 
 document.getElementById("btnMelhorar").addEventListener("click", async ()=>{
@@ -1284,14 +1370,15 @@ document.getElementById("btnMelhorar").addEventListener("click", async ()=>{
   if(!original){ toast("Cole um prompt para melhorar"); return; }
 
   const destino = document.getElementById("m-destino").value;
+  const usarPerfil = perfilMelhorarLigado();
   const btn = document.getElementById("btnMelhorar");
   mostrarErro("erroMelhorar","");
   botaoCarregando(btn, true);
 
   const sistema =
-`Você é um engenheiro de prompts sênior. O usuário enviará um prompt existente e você deve aprimorá-lo: torná-lo mais claro, específico, bem estruturado e eficaz, preservando totalmente a intenção original.
+`Você é um engenheiro de prompts sênior. O usuário enviará um prompt existente e você deve aprimorá-lo: torná-lo mais claro, específico, bem estruturado e eficaz, ${usarPerfil ? "preservando a intenção, a estrutura, o número de pontos, a extensão e o formato de saída do original" : "preservando totalmente a intenção original"}.
 ${estiloDestino(destino)}
-
+${usarPerfil ? "\nO prompt aprimorado deve estar de acordo com o PERFIL TEOLÓGICO abaixo. Retire do original toda orientação doutrinária que o contradiga e diga, em O QUE FOI MELHORADO, o que foi retirado. NÃO copie nem resuma o perfil no prompt: o aplicativo o anexa por inteiro ao final.\n\n" + CONFIG.PERFIL_TEOLOGICO + "\n" : ""}
 Responda EXATAMENTE neste formato, sem nada antes ou depois:
 ===PROMPT MELHORADO===
 (aqui o prompt aprimorado, em português do Brasil, pronto para copiar, sem cercas de código)
@@ -1299,7 +1386,7 @@ Responda EXATAMENTE neste formato, sem nada antes ou depois:
 (aqui de 3 a 6 itens curtos, um por linha, começando com "• ", explicando de forma didática o que foi corrigido e por quê)`;
 
   try{
-    const texto = await chamarIA(sistema, "Prompt a melhorar:\n\n" + original, 3000);
+    const texto = await chamarIA(sistema, "Prompt a melhorar:\n\n" + (usarPerfil ? semPerfil(original) : original), 3000);
 
     let melhorado = texto;
     let explicacao = "";
@@ -1311,6 +1398,7 @@ Responda EXATAMENTE neste formato, sem nada antes ou depois:
       melhorado = texto.replace("===PROMPT MELHORADO===","").trim();
     }
 
+    if(usarPerfil) melhorado = comPerfil(melhorado);
     ultimoMelhorado = melhorado;
     document.getElementById("resMelhorar").textContent = melhorado;
     const exp = document.getElementById("expMelhorar");
@@ -1350,7 +1438,7 @@ const CAMPOS = [
   {id:"b-exemplos",  titulo:"EXEMPLOS"}
 ];
 
-let perfilLigado = false;
+const perfilLigado = ligarChavePerfil("chavePerfil", ()=> atualizarPrevia());
 
 function montarPrompt(){
   const partes = [];
@@ -1358,7 +1446,8 @@ function montarPrompt(){
     const valor = document.getElementById(c.id).value.trim();
     if(valor) partes.push("# " + c.titulo + "\n" + valor);
   });
-  if(perfilLigado){
+  if(!partes.length) return "";
+  if(perfilLigado()){
     const idxContexto = partes.findIndex(p => p.startsWith("# CONTEXTO"));
     const blocoPerfil = "# " + CONFIG.PERFIL_TEOLOGICO;
     if(idxContexto >= 0) partes.splice(idxContexto + 1, 0, blocoPerfil);
@@ -1397,18 +1486,6 @@ CAMPOS.forEach(c=>{
   document.getElementById(c.id).addEventListener("input", atualizarPrevia);
 });
 
-const chavePerfil = document.getElementById("chavePerfil");
-function alternarPerfil(){
-  perfilLigado = !perfilLigado;
-  chavePerfil.classList.toggle("ligada", perfilLigado);
-  chavePerfil.setAttribute("aria-checked", perfilLigado);
-  atualizarPrevia();
-}
-chavePerfil.addEventListener("click", alternarPerfil);
-chavePerfil.addEventListener("keydown", e=>{
-  if(e.key === "Enter" || e.key === " "){ e.preventDefault(); alternarPerfil(); }
-});
-
 document.getElementById("btnCopiar").addEventListener("click", ()=>{
   const texto = montarPrompt();
   if(!texto || !document.getElementById("b-tarefa").value.trim()){
@@ -1428,7 +1505,7 @@ document.getElementById("btnSalvarConstrutor").addEventListener("click", ()=>{
 document.getElementById("btnLimpar").addEventListener("click", ()=>{
   if(!confirm("Limpar todos os blocos do Construtor?")) return;
   CAMPOS.forEach(c=> document.getElementById(c.id).value = "");
-  if(perfilLigado) alternarPerfil(); else atualizarPrevia();
+  atualizarPrevia();
   toast("Blocos limpos");
 });
 
@@ -1436,7 +1513,7 @@ document.getElementById("btnLimpar").addEventListener("click", ()=>{
    RASCUNHO AUTOMÁTICO (localStorage)
    ============================================================ */
 function salvarRascunho(){
-  const dados = { perfil: perfilLigado };
+  const dados = {};
   CAMPOS.forEach(c=> dados[c.id] = document.getElementById(c.id).value);
   localStorage.setItem("pf_rascunho", JSON.stringify(dados));
 }
@@ -1449,8 +1526,7 @@ function carregarRascunho(){
     CAMPOS.forEach(c=>{
       if(dados[c.id]) document.getElementById(c.id).value = dados[c.id];
     });
-    if(dados.perfil) alternarPerfil();
-    else atualizarPrevia();
+    atualizarPrevia();
   } catch(e){ /* rascunho inválido: ignora */ }
 }
 

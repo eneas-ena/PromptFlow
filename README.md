@@ -12,6 +12,8 @@ Engenharia de prompts passo a passo: da ideia à estrutura, do prompt ao resulta
 
 ## Observações
 
+- **Perfil Teológico:** a constante `PERFIL_TEOLOGICO`, no `index.html`, traz o bloco para apps do Prompt Mestre nº 001 (v1.0, 28/12/2026). O app o anexa por inteiro aos prompts das três abas quando a chave está ligada.
+- Os textos das abas Gerar IA e Melhorar são produzidos por inteligência artificial e precisam de revisão.
 - `gerador-lemas.html` é uma ferramenta à parte, dentro do mesmo repositório.
 
 ## Como publicar uma nova versão
